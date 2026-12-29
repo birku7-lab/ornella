@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ornella — Private Messaging</title>
+    <meta
+      name="description"
+      content="Ornella is a private two-person messaging web app with disappearing messages and automatic session locking."
+    />
+    <meta property="og:title" content="Ornella" />
+    <meta
+      property="og:description"
+      content="A private two-person messaging web app with disappearing messages and automatic session locking."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-root">
+      <!-- Loading screen (brief initial session check) -->
+      <section id="screen-loading" class="auth-shell" aria-label="Loading Ornella">
+        <div class="auth-card auth-card--center">
+          <div class="logo-mark logo-mark--lg" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="4.4" />
+            </svg>
+          </div>
+          <p class="muted-copy">Opening Ornella…</p>
+        </div>
+      </section>
+
+      <!-- Welcome screen -->
+      <section id="screen-welcome" class="welcome-shell" hidden aria-labelledby="welcome-title">
+        <div class="welcome-grid">
+          <div class="welcome-brand">
+            <div class="logo-mark logo-mark--xl" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="4.4" />
+              </svg>
+            </div>
+            <h1 id="welcome-title" class="display-title">Ornella</h1>
+            <p class="lead-copy">
+              A quiet, private conversation space made for two people.
+            </p>
+            <div class="welcome-actions">
+              <button id="btn-welcome-continue" type="button" class="btn btn-primary btn-block">
+                Enter password
+              </button>
+            </div>
+          </div>
+
+          <div class="welcome-details" aria-label="How Ornella works">
+            <div class="detail-row">
+              <h2 class="detail-heading">Disappears after viewing</h2>
+              <p class="detail-copy">
+                When your partner views a message, both screens show a 10-second countdown before it is deleted from the database.
+              </p>
+            </div>
+            <div class="detail-row">
+              <h2 class="detail-heading">Locks when you step away</h2>
+              <p class="detail-copy">
+                Sessions lock automatically after 30 seconds without activity, enforced on both your device and the server.
+              </p>
+            </div>
+            <div class="detail-row">
+              <h2 class="detail-heading">Honest security note</h2>
+              <p class="detail-copy">
+                Messages are encrypted at rest with AES-256-GCM on the server. Because the server holds the encryption key, Ornella is not end-to-end encrypted.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Password sign-in screen -->
+      <section id="screen-password" class="auth-shell" hidden aria-labelledby="password-title">
+        <div class="auth-card">
+          <div class="auth-topbar">
+            <button id="btn-password-back" type="button" class="icon-btn" aria-label="Back to welcome">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="auth-header">
+            <div class="logo-mark logo-mark--md" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="4.4" />
+              </svg>
+            </div>
+            <h1 id="password-title" class="section-title">Sign in</h1>
+            <p class="muted-copy">
+              Your personal password identifies which of the two seats you are signing into.
+            </p>
+          </div>
+
+          <div id="config-warning" class="notice notice--error" role="alert" hidden>
+            <p class="notice-text">
+              Server setup is incomplete. Set TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, USER1_PASSWORD_HASH, USER2_PASSWORD_HASH, SESSION_SECRET, and MESSAGE_ENCRYPTION_KEY in your environment variables.
+            </p>
+          </div>
+
+          <form id="form-login" class="stack-form" novalidate>
+            <div class="field-group">
+              <label for="input-login-password" class="field-label">Password</label>
+              <div class="password-wrap">
+                <input
+                  id="input-login-password"
+                  type="password"
+                  class="text-input text-input--password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                />
+                <button
+                  id="btn-toggle-login-password"
+                  type="button"
+                  class="password-toggle"
+                  aria-label="Show password"
+                  aria-controls="input-login-password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <p id="login-error" class="form-error" role="alert" hidden></p>
+
+            <button id="btn-login-submit" type="submit" class="btn btn-primary btn-block">
+              Sign in
+            </button>
+          </form>
+
+          <p class="quiet-footnote">
+            Encrypted at rest · Not end-to-end encrypted
+          </p>
+        </div>
+      </section>
+
+      <!-- Chat screen -->
+      <section id="screen-chat" class="chat-shell" hidden aria-label="Conversation">
+        <aside class="chat-sidebar" aria-label="Conversation details">
+          <div class="sidebar-brand">
+            <div class="logo-mark logo-mark--sm" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="4.4" />
+              </svg>
+            </div>
+            <span class="brand-wordmark">Ornella</span>
+          </div>
+
+          <div class="sidebar-section">
+            <p class="sidebar-meta-label">Signed in as</p>
+            <p id="sidebar-user-label" class="sidebar-meta-value">Participant</p>
+          </div>
+
+          <div class="sidebar-section">
+            <p class="sidebar-meta-label">Connection</p>
+            <p id="sidebar-connection" class="connection-text" data-state="connected">
+              <span class="connection-dot" aria-hidden="true"></span>
+              <span id="sidebar-connection-label">Connected</span>
+            </p>
+          </div>
+
+          <div class="sidebar-section">
+            <p class="sidebar-meta-label">Privacy notes</p>
+            <p class="sidebar-copy">
+              Messages delete 10 seconds after the recipient views them. Idle sessions lock after 30 seconds. Stored encrypted on the server, not end-to-end encrypted.
+            </p>
+          </div>
+
+          <div class="sidebar-actions">
+            <button id="btn-sidebar-settings" type="button" class="sidebar-btn">Settings</button>
+            <button id="btn-sidebar-lock" type="button" class="sidebar-btn">Lock now</button>
+            <button id="btn-sidebar-logout" type="button" class="sidebar-btn sidebar-btn--danger">Log out</button>
+          </div>
+        </aside>
+
+        <div class="chat-main">
+          <header class="chat-header">
+            <div class="chat-header-left">
+              <div class="logo-mark logo-mark--sm" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="4.4" />
+                </svg>
+              </div>
+              <div class="chat-title-stack">
+                <h1 class="chat-title">Ornella</h1>
+                <p id="header-connection" class="connection-text" data-state="connected">
+                  <span class="connection-dot" aria-hidden="true"></span>
+                  <span id="header-connection-label">Connected</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span id="header-partner-label">Private chat</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="chat-header-right">
+              <button id="btn-open-settings" type="button" class="icon-btn" aria-label="Open settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <main id="message-scroll" class="chat-messages" aria-live="polite">
+            <div id="empty-state" class="empty-state">
+              <div class="empty-logo" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="3" />
+                </svg>
+              </div>
+              <h2 class="empty-title">No messages yet</h2>
+              <p class="empty-copy">
+                Messages appear here while active and are deleted 10 seconds after being viewed.
+              </p>
+            </div>
+
+            <div id="message-list" class="message-list"></div>
+          </main>
+
+          <p id="chat-error" class="chat-error" role="alert" hidden></p>
+
+          <footer class="composer-bar">
+            <form id="form-message" class="composer-form" novalidate>
+              <div class="composer-input-wrap">
+                <label for="input-message" class="sr-only">Write a message</label>
+                <textarea
+                  id="input-message"
+                  class="composer-input"
+                  rows="1"
+                  maxlength="2000"
+                  placeholder="Message"
+                ></textarea>
+              </div>
+              <button id="btn-send" type="submit" class="send-btn" aria-label="Send message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 19V5" />
+                  <path d="M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            </form>
+            <p id="char-count" class="char-count" hidden></p>
+          </footer>
+        </div>
+      </section>
+
+      <!-- Lock screen -->
+      <section id="screen-lock" class="auth-shell" hidden aria-labelledby="lock-title">
+        <div class="auth-card">
+          <div class="auth-header">
+            <div class="logo-mark logo-mark--md" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="4.4" />
+              </svg>
+            </div>
+            <h1 id="lock-title" class="section-title">Session locked</h1>
+            <p id="lock-subtitle" class="muted-copy">
+              Enter your password to resume your conversation.
+            </p>
+          </div>
+
+          <form id="form-unlock" class="stack-form" novalidate>
+            <div class="field-group">
+              <label for="input-unlock-password" class="field-label">Password</label>
+              <div class="password-wrap">
+                <input
+                  id="input-unlock-password"
+                  type="password"
+                  class="text-input text-input--password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                />
+                <button
+                  id="btn-toggle-unlock-password"
+                  type="button"
+                  class="password-toggle"
+                  aria-label="Show password"
+                  aria-controls="input-unlock-password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <p id="unlock-error" class="form-error" role="alert" hidden></p>
+
+            <button id="btn-unlock-submit" type="submit" class="btn btn-primary btn-block">
+              Unlock
+            </button>
+          </form>
+
+          <button id="btn-lock-logout" type="button" class="btn btn-text btn-block">
+            Log out
+          </button>
+        </div>
+      </section>
+
+      <!-- Settings screen -->
+      <section id="screen-settings" class="settings-shell" hidden aria-labelledby="settings-title">
+        <div class="settings-container">
+          <header class="settings-header">
+            <button id="btn-settings-back" type="button" class="icon-btn" aria-label="Back to chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <h1 id="settings-title" class="settings-title">Settings</h1>
+            <span class="settings-header-spacer" aria-hidden="true"></span>
+          </header>
+
+          <div class="settings-group">
+            <div class="settings-row">
+              <span class="settings-row-label">Signed in as</span>
+              <span id="settings-user-label" class="settings-row-value">Participant</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-row-label">Auto-lock</span>
+              <span class="settings-row-value">30 seconds idle</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-row-label">Message deletion</span>
+              <span class="settings-row-value">10 seconds after viewed</span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-row-label">Session lifetime</span>
+              <span class="settings-row-value">12 hours maximum</span>
+            </div>
+          </div>
+
+          <div class="settings-note">
+            <h2 class="detail-heading">Security disclosure</h2>
+            <p class="detail-copy">
+              Messages are encrypted with AES-256-GCM before being saved to the database. Because the server holds the encryption key to process and deliver messages, Ornella is not end-to-end encrypted.
+            </p>
+          </div>
+
+          <div class="settings-actions">
+            <button id="btn-settings-lock" type="button" class="btn btn-secondary btn-block">
+              Lock now
+            </button>
+            <button id="btn-settings-logout" type="button" class="btn btn-danger btn-block">
+              Log out
+            </button>
+          </div>
+
+          <p id="settings-error" class="form-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

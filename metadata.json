@@ -1,0 +1,6 @@
+{
+  "name": "Ornella",
+  "description": "Private two-person messaging web app built with vanilla HTML/CSS/JS, Netlify Functions, and Turso.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

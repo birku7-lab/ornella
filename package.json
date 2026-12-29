@@ -1,0 +1,23 @@
+{
+  "name": "ornella",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Private two-person messaging web app built with vanilla HTML/CSS/JS, Netlify Functions, and Turso.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "build": "node scripts/check.mjs",
+    "preview": "node scripts/dev-server.mjs",
+    "lint": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='netlify/functions/**' tests/*.test.mjs",
+    "hash-password": "node scripts/hash-password.mjs",
+    "clean": "rm -rf coverage"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}

@@ -105,6 +105,13 @@ export async function deleteSession(db, tokenHash) {
   });
 }
 
+export async function deleteOtherSessionsForUser(db, userId, keepTokenHash) {
+  await db.execute({
+    sql: 'DELETE FROM sessions WHERE user_id = ? AND token_hash != ?',
+    args: [userId, keepTokenHash],
+  });
+}
+
 export async function purgeExpiredSessions(db, now = Date.now()) {
   const result = await db.execute({
     sql: 'DELETE FROM sessions WHERE expires_at <= ?',

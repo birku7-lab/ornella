@@ -437,6 +437,18 @@ textarea:focus-visible {
   color: var(--danger);
 }
 
+.form-success {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--success);
+}
+
+.settings-form-intro {
+  margin-bottom: 14px;
+}
+
 .quiet-footnote {
   margin: 0;
   padding-top: 8px;

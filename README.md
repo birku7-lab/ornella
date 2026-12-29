@@ -10,9 +10,9 @@ It is designed to be simple, mobile-first, and ready to push to GitHub and deplo
 - **Disappearing messages**: Once the recipient views a message while the chat is visible and unlocked, the server records the timestamp and both screens display a 10-second countdown before the message is permanently deleted from Turso.
 - **Scheduled cleanup**: A Netlify Scheduled Function (`netlify/functions/cleanup.mjs`) runs every minute to purge expired messages, expired sessions, and stale rate-limit records.
 - **30-second auto-lock**: Sessions lock automatically after 30 seconds without explicit user activity, enforced on both client and server. Background 2-second polling never extends the session.
-- **Manual controls**: Lock the session immediately or log out completely from Settings (or the desktop sidebar).
+- **Manual controls**: Lock the session immediately, change your password (stored hashed in Turso, revoking other active sessions for your seat), or log out completely from Settings (or the desktop sidebar).
 - **Status tracking**: Messages display timestamp, `Sent`, `Delivered`, and `Read` states, plus live connection status (`Connected`, `Reconnecting`, `Offline`).
-- **Automatic schema setup**: Tables (`sessions`, `messages`, `login_attempts`) and indexes are created automatically on first database connection.
+- **Automatic schema setup**: Tables (`sessions`, `messages`, `login_attempts`, `user_credentials`) and indexes are created automatically on first database connection.
 
 ## Honest Security Note
 
@@ -77,6 +77,7 @@ netlify/functions/
   activity.mjs        POST /api/activity (explicit user interaction)
   lock.mjs            POST /api/lock
   unlock.mjs          POST /api/unlock
+  password.mjs        POST /api/password (change password, stores salt:hex hash in Turso)
   messages.mjs        GET/POST /api/messages (GET does not extend session)
   messages-read.mjs   POST /api/messages/read (starts 10s deletion timer, does not extend session)
   cleanup.mjs         Scheduled cleanup function (runs every minute)

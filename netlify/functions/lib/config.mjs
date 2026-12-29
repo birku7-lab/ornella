@@ -4,6 +4,7 @@ export const SESSION_MAX_AGE_SECONDS = 12 * 60 * 60;
 export const IDLE_LOCK_MS = 30 * 1000;
 export const MESSAGE_DELETE_AFTER_READ_MS = 10 * 1000;
 export const MAX_MESSAGE_LENGTH = 2000;
+export const MIN_PASSWORD_LENGTH = 4;
 export const MAX_PASSWORD_LENGTH = 256;
 export const MAX_READ_BATCH = 100;
 export const RATE_LIMIT_MAX_ATTEMPTS = 5;

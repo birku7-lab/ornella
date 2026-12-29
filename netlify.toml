@@ -46,6 +46,11 @@
   to = "/.netlify/functions/unlock"
   status = 200
 
+[[redirects]]
+  from = "/api/password"
+  to = "/.netlify/functions/password"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

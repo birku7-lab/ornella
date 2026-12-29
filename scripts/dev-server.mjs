@@ -10,6 +10,7 @@ import loginHandler from '../netlify/functions/login.mjs';
 import logoutHandler from '../netlify/functions/logout.mjs';
 import messagesReadHandler from '../netlify/functions/messages-read.mjs';
 import messagesHandler from '../netlify/functions/messages.mjs';
+import passwordHandler from '../netlify/functions/password.mjs';
 import sessionHandler from '../netlify/functions/session.mjs';
 import unlockHandler from '../netlify/functions/unlock.mjs';
 
@@ -63,6 +64,8 @@ const API_ROUTES = new Map([
   ['/.netlify/functions/lock', lockHandler],
   ['/api/unlock', unlockHandler],
   ['/.netlify/functions/unlock', unlockHandler],
+  ['/api/password', passwordHandler],
+  ['/.netlify/functions/password', passwordHandler],
   ['/api/messages', messagesHandler],
   ['/.netlify/functions/messages', messagesHandler],
   ['/api/messages/read', messagesReadHandler],

@@ -66,6 +66,15 @@ const els = {
   btnLockLogout: document.getElementById('btn-lock-logout'),
   btnSettingsBack: document.getElementById('btn-settings-back'),
   settingsUserLabel: document.getElementById('settings-user-label'),
+  formChangePassword: document.getElementById('form-change-password'),
+  inputCurrentPassword: document.getElementById('input-current-password'),
+  btnToggleCurrentPassword: document.getElementById('btn-toggle-current-password'),
+  inputNewPassword: document.getElementById('input-new-password'),
+  btnToggleNewPassword: document.getElementById('btn-toggle-new-password'),
+  inputConfirmPassword: document.getElementById('input-confirm-password'),
+  passwordChangeError: document.getElementById('password-change-error'),
+  passwordChangeSuccess: document.getElementById('password-change-success'),
+  btnChangePasswordSubmit: document.getElementById('btn-change-password-submit'),
   btnSettingsLock: document.getElementById('btn-settings-lock'),
   btnSettingsLogout: document.getElementById('btn-settings-logout'),
   settingsError: document.getElementById('settings-error'),
@@ -166,6 +175,13 @@ function showScreen(name) {
     scrollToBottom();
   } else if (name === 'settings') {
     setError(els.settingsError, '');
+    setError(els.passwordChangeError, '');
+    setError(els.passwordChangeSuccess, '');
+    els.inputCurrentPassword.value = '';
+    els.inputNewPassword.value = '';
+    els.inputConfirmPassword.value = '';
+    resetPasswordToggle(els.inputCurrentPassword, els.btnToggleCurrentPassword);
+    resetPasswordToggle(els.inputNewPassword, els.btnToggleNewPassword);
     syncUserLabels();
   }
 }
@@ -719,6 +735,74 @@ async function handleLogout(errorTarget = null) {
   }
 }
 
+async function handleChangePasswordSubmit(event) {
+  event.preventDefault();
+  setError(els.passwordChangeError, '');
+  setError(els.passwordChangeSuccess, '');
+  recordUserActivity();
+
+  const currentPassword = els.inputCurrentPassword.value;
+  const newPassword = els.inputNewPassword.value;
+  const confirmPassword = els.inputConfirmPassword.value;
+
+  if (!currentPassword) {
+    setError(els.passwordChangeError, 'Please enter your current password.');
+    return;
+  }
+  if (newPassword.length < 4) {
+    setError(els.passwordChangeError, 'New password must be at least 4 characters.');
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    setError(els.passwordChangeError, 'New passwords do not match.');
+    return;
+  }
+  if (currentPassword === newPassword) {
+    setError(els.passwordChangeError, 'New password must be different from your current password.');
+    return;
+  }
+
+  els.btnChangePasswordSubmit.disabled = true;
+  els.btnChangePasswordSubmit.textContent = 'Updating…';
+
+  try {
+    const result = await apiRequest('/api/password', {
+      method: 'POST',
+      body: { currentPassword, newPassword },
+    });
+
+    if (result.status === 423) {
+      enterLockScreen('Locked after 30 seconds of inactivity.');
+      return;
+    }
+    if (result.status === 401 && result.data?.authenticated === false) {
+      enterSignedOut('password');
+      return;
+    }
+    if (!result.ok) {
+      setError(
+        els.passwordChangeError,
+        result.data?.error || 'Could not update password. Please try again.'
+      );
+      return;
+    }
+
+    state.lastActivityLocal = Date.now();
+    state.lastActivitySentAt = Date.now();
+    els.inputCurrentPassword.value = '';
+    els.inputNewPassword.value = '';
+    els.inputConfirmPassword.value = '';
+    resetPasswordToggle(els.inputCurrentPassword, els.btnToggleCurrentPassword);
+    resetPasswordToggle(els.inputNewPassword, els.btnToggleNewPassword);
+    setError(els.passwordChangeSuccess, 'Password updated.');
+  } catch {
+    setError(els.passwordChangeError, 'Network error. Please try again.');
+  } finally {
+    els.btnChangePasswordSubmit.disabled = false;
+    els.btnChangePasswordSubmit.textContent = 'Update password';
+  }
+}
+
 async function handleSendMessage(event) {
   event.preventDefault();
   setError(els.chatError, '');
@@ -777,9 +861,12 @@ function bindEvents() {
 
   bindPasswordToggle(els.inputLoginPassword, els.btnToggleLoginPassword);
   bindPasswordToggle(els.inputUnlockPassword, els.btnToggleUnlockPassword);
+  bindPasswordToggle(els.inputCurrentPassword, els.btnToggleCurrentPassword);
+  bindPasswordToggle(els.inputNewPassword, els.btnToggleNewPassword);
 
   els.formLogin.addEventListener('submit', (event) => void handleLoginSubmit(event));
   els.formUnlock.addEventListener('submit', (event) => void handleUnlockSubmit(event));
+  els.formChangePassword.addEventListener('submit', (event) => void handleChangePasswordSubmit(event));
   els.formMessage.addEventListener('submit', (event) => void handleSendMessage(event));
 
   els.inputMessage.addEventListener('input', () => {

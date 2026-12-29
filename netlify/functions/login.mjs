@@ -1,4 +1,5 @@
 import { IDLE_LOCK_MS, MAX_PASSWORD_LENGTH } from './lib/config.mjs';
+import { getEffectivePasswordHashes } from './lib/credentials.mjs';
 import { identifyUser } from './lib/crypto.mjs';
 import {
   createSessionCookie,
@@ -49,11 +50,8 @@ export default async function handler(request) {
         return jsonResponse(400, { error: 'Password is required' });
       }
 
-      const userId = identifyUser(
-        password,
-        config.user1PasswordHash,
-        config.user2PasswordHash
-      );
+      const hashes = await getEffectivePasswordHashes(db, config);
+      const userId = identifyUser(password, hashes.user1, hashes.user2);
 
       if (!userId) {
         const attempt = await recordFailedAttempt(

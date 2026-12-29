@@ -66,7 +66,7 @@ describe('Netlify Functions end-to-end', () => {
         {
           execute: async () => {
             calls += 1;
-            if (calls > 6) {
+            if (calls > 7) {
               throw new Error('query exploded');
             }
             return { rows: [], rowsAffected: 0 };
